@@ -37,7 +37,7 @@ export const FRIENDS_LETTER: GreetingLetter = {
     'Memories worth keeping forever',
   ],
   closing: 'So much love and cheers to us,',
-  signature: 'With Love, Harshini 🎀',
+  signature: 'With Love 🎀',
   image: ASSETS.friendsArt,
   imageAlt: 'Watercolor bouquet of lavender, blush roses, pink ribbon, and golden sparklers',
 };

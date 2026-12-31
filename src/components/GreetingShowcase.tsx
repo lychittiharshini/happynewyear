@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Copy, MessageCircle, Sparkles } from 'lucide-react';
+import { Check, Copy, Link2, MessageCircle, Send, Sparkles, X } from 'lucide-react';
 import {
   FRIENDS_LETTER,
   buildShareUrl,
@@ -19,24 +19,36 @@ export function GreetingShowcase({
   onCelebrate,
 }: GreetingShowcaseProps) {
   const [imageFailed, setImageFailed] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<'none' | 'wish' | 'custom-msg' | 'custom-link'>('none');
 
-  const effectiveSender = 'Harshini';
-  const signatureLine = `With Love, ${effectiveSender} 🎀`;
+  // Toggleable "Send with your name" composer so any friend can pass it on with their own name
+  const [isShareOpen, setIsShareOpen] = useState(false);
+  const [customFrom, setCustomFrom] = useState(recipientName || senderName || '');
+  const [customTo, setCustomTo] = useState('');
 
-  const shareText = (() => {
-    const shareUrl = buildShareUrl(recipientName);
-    const intro = recipientName
-      ? `Happy New Year 2027, ${recipientName}!`
-      : `Happy New Year 2027! — ${FRIENDS_LETTER.cardTitle}`;
-    return `${intro} ${FRIENDS_LETTER.emoji}\n\n${FRIENDS_LETTER.openingLine}\n\n${FRIENDS_LETTER.paragraphs[0]}\n\n${signatureLine}\n\nOpen your card:\n${shareUrl}`;
-  })();
+  const trimmedSender = senderName.trim();
+  const signatureLine = trimmedSender ? `With Love, ${trimmedSender} 🎀` : FRIENDS_LETTER.signature;
 
-  const handleCopy = async () => {
-    const ok = await copyToClipboard(shareText);
+  const buildMessage = (to: string, from: string) => {
+    const cleanTo = to.trim();
+    const cleanFrom = from.trim();
+    const shareUrl = buildShareUrl(cleanTo, cleanFrom);
+    const intro = cleanTo
+      ? `Happy New Year 2027, ${cleanTo}!`
+      : 'Happy New Year 2027!';
+    const sign = cleanFrom ? `With Love, ${cleanFrom} 🎀` : FRIENDS_LETTER.signature;
+    return `${intro} ${FRIENDS_LETTER.emoji}\n\n${FRIENDS_LETTER.openingLine}\n\n${FRIENDS_LETTER.paragraphs[0]}\n\n${sign}\n\nOpen your card:\n${shareUrl}`;
+  };
+
+  const mainShareText = buildMessage(recipientName, trimmedSender);
+  const customShareUrl = buildShareUrl(customTo, customFrom);
+  const customShareText = buildMessage(customTo, customFrom);
+
+  const handleCopy = async (text: string, type: 'wish' | 'custom-msg' | 'custom-link') => {
+    const ok = await copyToClipboard(text);
     if (ok) {
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2400);
+      setCopied(type);
+      window.setTimeout(() => setCopied('none'), 2400);
     }
   };
 
@@ -139,10 +151,10 @@ export function GreetingShowcase({
               </button>
               <button
                 type="button"
-                onClick={handleCopy}
+                onClick={() => handleCopy(mainShareText, 'wish')}
                 className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-[#E6C5D1] bg-[#FFF7FA] px-4 py-2 text-sm font-medium text-[#9E3A5E] transition-colors hover:bg-[#FCEEF3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B3426B]"
               >
-                {copied ? (
+                {copied === 'wish' ? (
                   <>
                     <Check className="h-4 w-4" aria-hidden="true" />
                     Copied!
@@ -155,7 +167,7 @@ export function GreetingShowcase({
                 )}
               </button>
               <a
-                href={getWhatsAppShareLink(shareText)}
+                href={getWhatsAppShareLink(mainShareText)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full bg-[#1F7A4D] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#18633E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F7A4D] focus-visible:ring-offset-2"
@@ -164,6 +176,123 @@ export function GreetingShowcase({
                 WhatsApp
               </a>
             </div>
+          </div>
+
+          {/* Optional "Send with your own name" toggle for friends passing the card onward */}
+          <div className="mt-7 border-t border-[#E6CF9C]/40 pt-6 text-center">
+            {!isShareOpen ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setCustomFrom((prev) => prev || recipientName || senderName || '');
+                  setIsShareOpen(true);
+                }}
+                className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border border-[#D8CBE8] bg-[#F6F1FB] px-5 py-2 text-sm font-semibold text-[#5E4182] transition-colors hover:bg-[#ECE2F6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A579F]"
+              >
+                <Send className="h-4 w-4" aria-hidden="true" />
+                Send to your friend with your name
+              </button>
+            ) : (
+              <div className="animate-card-reveal mx-auto max-w-lg rounded-2xl border border-[#E6CF9C]/50 bg-[#FFFDF9] p-5 text-left sm:p-6">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="font-serif text-lg font-semibold text-[#3B2838]">
+                    Forward with your name 💌
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setIsShareOpen(false)}
+                    aria-label="Close share panel"
+                    className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[#6E5668] transition-colors hover:bg-[#FCEEF3] hover:text-[#3B2838]"
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+
+                <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="forward-from" className="block text-xs font-semibold text-[#6E5668]">
+                      Your name
+                    </label>
+                    <input
+                      id="forward-from"
+                      type="text"
+                      value={customFrom}
+                      onChange={(e) => setCustomFrom(e.target.value)}
+                      placeholder="Enter your name..."
+                      maxLength={40}
+                      className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#E5C996]/80 bg-white px-3.5 py-2 text-sm text-[#3B2838] placeholder:text-[#9C8695] focus:border-[#B3426B] focus:outline-none focus:ring-2 focus:ring-[#B3426B]/20"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="forward-to" className="block text-xs font-semibold text-[#6E5668]">
+                      Friend&apos;s name (optional)
+                    </label>
+                    <input
+                      id="forward-to"
+                      type="text"
+                      value={customTo}
+                      onChange={(e) => setCustomTo(e.target.value)}
+                      placeholder="e.g., Priya"
+                      maxLength={40}
+                      className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#E5C996]/80 bg-white px-3.5 py-2 text-sm text-[#3B2838] placeholder:text-[#9C8695] focus:border-[#B3426B] focus:outline-none focus:ring-2 focus:ring-[#B3426B]/20"
+                    />
+                  </div>
+                </div>
+
+                {customFrom.trim() && (
+                  <div className="mt-4 space-y-3 border-t border-[#E6CF9C]/40 pt-4">
+                    <p className="text-center font-serif text-sm italic text-[#6E5668]">
+                      Signed: <span className="font-semibold text-[#B3426B]">With Love, {customFrom.trim()} 🎀</span>
+                    </p>
+                    <div className="flex flex-wrap items-center justify-center gap-2">
+                      <a
+                        href={getWhatsAppShareLink(customShareText)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[42px] items-center gap-1.5 whitespace-nowrap rounded-full bg-[#1F7A4D] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#18633E] sm:text-sm"
+                      >
+                        <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                        Send on WhatsApp
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => handleCopy(customShareText, 'custom-msg')}
+                        className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-[#E6C5D1] bg-[#FFF7FA] px-4 py-2 text-xs font-semibold text-[#9E3A5E] transition-colors hover:bg-[#FCEEF3] sm:text-sm"
+                      >
+                        {copied === 'custom-msg' ? (
+                          <>
+                            <Check className="h-4 w-4" aria-hidden="true" />
+                            Copied!
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-4 w-4" aria-hidden="true" />
+                            Copy Message
+                          </>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleCopy(customShareUrl, 'custom-link')}
+                        className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-[#E6CF9C] bg-[#FFFDF8] px-4 py-2 text-xs font-semibold text-[#7A5922] transition-colors hover:bg-[#FCF5E6] sm:text-sm"
+                      >
+                        {copied === 'custom-link' ? (
+                          <>
+                            <Check className="h-4 w-4" aria-hidden="true" />
+                            Link Copied!
+                          </>
+                        ) : (
+                          <>
+                            <Link2 className="h-4 w-4" aria-hidden="true" />
+                            Copy Link
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </article>

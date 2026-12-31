@@ -203,7 +203,9 @@ export function EnvelopeHero({
         </button>
 
         <p className="mt-4 text-xs text-[#6E5668]/90">
-          With Love, Harshini 🎀 · Tap the envelope or button to open
+          {senderName
+            ? `With Love, ${senderName} 🎀 · Tap the envelope or button to open`
+            : 'Tap the envelope or button to open your wish'}
         </p>
         {onChangeSender && (
           <button
@@ -211,7 +213,7 @@ export function EnvelopeHero({
             onClick={onChangeSender}
             className="mt-2 cursor-pointer text-xs font-medium text-[#8B6BAE] underline decoration-[#D8CBE8] underline-offset-4 transition-colors hover:text-[#B3426B]"
           >
-            Not {recipientName}? Change name
+            {recipientName ? `Not ${recipientName}? Change name` : 'Change name'}
           </button>
         )}
       </div>

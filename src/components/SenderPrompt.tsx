@@ -3,10 +3,11 @@ import { ASSETS } from '../data/wishes';
 
 interface FriendNamePromptProps {
   initialName: string;
+  senderName?: string;
   onContinue: (name: string) => void;
 }
 
-export function SenderPrompt({ initialName, onContinue }: FriendNamePromptProps) {
+export function SenderPrompt({ initialName, senderName, onContinue }: FriendNamePromptProps) {
   const [name, setName] = useState(initialName);
   const [error, setError] = useState('');
 
@@ -64,7 +65,9 @@ export function SenderPrompt({ initialName, onContinue }: FriendNamePromptProps)
         </h1>
 
         <p className="mt-3 text-sm leading-relaxed text-[#6E5668] sm:text-[15px]">
-          Enter your name to unwrap a heartfelt 2027 wish made just for you by Harshini.
+          {senderName
+            ? `Enter your name to unwrap a heartfelt 2027 wish sent to you by ${senderName}.`
+            : 'Enter your name to unwrap a heartfelt New Year 2027 wish made just for you.'}
         </p>
 
         <div className="mt-7 text-left">

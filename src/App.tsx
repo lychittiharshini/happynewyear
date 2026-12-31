@@ -11,18 +11,20 @@ const FRIEND_STORAGE_KEY = 'little_wishes_friend_name';
 
 interface InitialState {
   recipient: string;
+  sender: string;
   hasEnteredName: boolean;
 }
 
 function readInitialState(): InitialState {
   if (typeof window === 'undefined') {
-    return { recipient: '', hasEnteredName: false };
+    return { recipient: '', sender: '', hasEnteredName: false };
   }
   const params = new URLSearchParams(window.location.search);
   const urlRecipient = (params.get('to') || '').trim().slice(0, 50);
+  const urlSender = (params.get('from') || '').trim().slice(0, 40);
 
   if (urlRecipient) {
-    return { recipient: urlRecipient, hasEnteredName: true };
+    return { recipient: urlRecipient, sender: urlSender, hasEnteredName: true };
   }
 
   let savedName = '';
@@ -32,7 +34,7 @@ function readInitialState(): InitialState {
     // Ignore storage access errors in restricted browsers
   }
 
-  return { recipient: savedName, hasEnteredName: false };
+  return { recipient: savedName, sender: urlSender, hasEnteredName: false };
 }
 
 export default function App() {
@@ -40,12 +42,14 @@ export default function App() {
   const fireworksRef = useRef<FireworksHandle | null>(null);
 
   const [friendName, setFriendName] = useState(initial.recipient);
+  const [senderName] = useState(initial.sender);
   const [hasEnteredName, setHasEnteredName] = useState(initial.hasEnteredName);
   const [isOpening, setIsOpening] = useState(false);
   const [hasOpened, setHasOpened] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
 
   const activeFriend = friendName.trim();
+  const activeSender = senderName.trim();
 
   const handleCelebrate = () => {
     fireworksRef.current?.launchCelebration();
@@ -185,17 +189,18 @@ export default function App() {
         </div>
       </header>
 
-      {/* Main Content: Step 1 (Friend enters their name) -> Step 2 (Envelope) -> Step 3 (Personalized Greeting) */}
+      {/* Main Content */}
       <main className="relative z-10">
         {!hasEnteredName ? (
           <SenderPrompt
             initialName={friendName}
+            senderName={activeSender}
             onContinue={handleNameContinue}
           />
         ) : !hasOpened ? (
           <EnvelopeHero
             recipientName={activeFriend}
-            senderName="Harshini"
+            senderName={activeSender}
             isOpening={isOpening}
             onOpen={handleOpenEnvelope}
             onChangeSender={handleChangeName}
@@ -217,25 +222,25 @@ export default function App() {
               </p>
             </div>
 
-            {/* Friends Greeting Letter signed by Harshini */}
+            {/* Friends Greeting Letter */}
             <GreetingShowcase
               recipientName={activeFriend}
-              senderName="Harshini"
+              senderName={activeSender}
               onCelebrate={handleSparkleBurst}
             />
           </div>
         )}
       </main>
 
-      {/* Delicate Stationery Footer */}
+      {/* Clean, Reusable Stationery Footer */}
       <footer className="relative z-10 border-t border-[#E6CF9C]/40 bg-[#FFF9F5]/85 px-4 py-10 text-center sm:px-6">
         <p className="font-serif text-lg text-[#3B2838]">Made with love ♡</p>
         <p className="mt-1 font-serif text-xl font-semibold italic text-[#B3426B]">
-          With Love, Harshini 🎀
+          {activeSender ? `With Love, ${activeSender} 🎀` : 'With Love 🎀'}
         </p>
 
         <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-[#6E5668]">
-          <span>Created with love by Harshini</span>
+          <span>Little Wishes · 2027</span>
           {hasEnteredName && (
             <>
               <span aria-hidden="true">·</span>
