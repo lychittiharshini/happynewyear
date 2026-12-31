@@ -47,7 +47,7 @@ export function GreetingShowcase({
   return (
     <section
       id="friends"
-      aria-labelledby="friends-greeting-heading"
+      aria-label="New Year 2027 greeting letter"
       className="relative z-10 mx-auto w-full max-w-4xl px-4 pt-8 pb-16 sm:px-6 sm:pt-10 sm:pb-24"
     >
       <article
@@ -67,21 +67,8 @@ export function GreetingShowcase({
         />
 
         <div className="relative z-10 mx-auto max-w-2xl">
-          {/* Header */}
-          <div className="border-b border-[#E6CF9C]/45 pb-6 text-center">
-            <p className="text-xs font-medium tracking-[0.2em] text-[#9A7440]">
-              FRIENDS WISH · 2027
-            </p>
-            <h2
-              id="friends-greeting-heading"
-              className="mt-2 font-serif text-[clamp(1.9rem,3.8vw,2.65rem)] font-semibold leading-tight text-[#3B2838] [text-wrap:balance]"
-            >
-              {FRIENDS_LETTER.emoji} {FRIENDS_LETTER.cardTitle}
-            </h2>
-          </div>
-
           {/* Friends Illustration */}
-          <div className="mx-auto mt-8 aspect-[4/3] max-w-md overflow-hidden rounded-2xl border border-[#E6CF9C]/40 bg-[#F3ECFA]/70">
+          <div className="mx-auto mt-1 aspect-[4/3] max-w-md overflow-hidden rounded-2xl border border-[#E6CF9C]/40 bg-[#F3ECFA]/70">
             {imageFailed ? (
               <div className="flex h-full w-full flex-col items-center justify-center gap-2">
                 <span className="text-4xl" aria-hidden="true">
