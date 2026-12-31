@@ -1,6 +1,9 @@
+import friendsArt from '../assets/images/friends_greeting_art_1798740257798.jpg';
+import skyWash from '../assets/images/pastel_sky_wash_1798740257772.jpg';
+
 export const ASSETS = {
-  friendsArt: '/src/assets/images/friends_greeting_art_1798740257798.jpg',
-  skyWash: '/src/assets/images/pastel_sky_wash_1798740257772.jpg',
+  friendsArt,
+  skyWash,
 } as const;
 
 export interface GreetingLetter {

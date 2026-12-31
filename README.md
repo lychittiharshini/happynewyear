@@ -1,35 +1,33 @@
 # Little Wishes 🎀 — New Year 2027
 
-A pastel, mobile-first digital New Year 2027 greeting website featuring an animated 3D envelope, pastel & gold fireworks, heartfelt **For My Family** and **For My Friends** greeting letters, and a **Spread the Happiness** personalized WhatsApp sharing creator.
+A pastel, mobile-first digital New Year 2027 greeting website made with love by **Harshini**. Visitors enter their name to receive a personalized animated envelope opening into a heartfelt **For My Friends** greeting card filled with fireworks, sparkles, and quick WhatsApp/copy sharing.
 
 No login, no app installation, and no database required.
 
-## Run Locally
+## Deploy to Vercel
+
+1. Push this project to a GitHub repository (or import it directly in the Vercel dashboard).
+2. Vercel automatically reads `vercel.json` and uses:
+   - **Framework Preset**: Vite
+   - **Install Command**: `npm install`
+   - **Build Command**: `npm run build`
+   - **Output Directory**: `dist`
+3. Click **Deploy** and share the single public Vercel URL with your friends!
+
+### Direct Personalized Link (Optional)
+You can also skip the name prompt for a specific friend by adding `?to=Name` to your deployed URL:
+`https://your-project.vercel.app/?to=Priya`
+
+## Local Development
 
 ```bash
 npm install
 npm run dev
 ```
 
-## Build Static Site
+## Production Build Check
 
 ```bash
 npm run build
+npm run preview
 ```
-
-The production-ready static files are generated inside `dist/`.
-
-## Deploy
-
-### Vercel
-1. Push this repository to GitHub (or import it directly into Vercel).
-2. Vercel automatically detects `vercel.json` (`npm run build`, output directory `dist`).
-3. Share the single public URL in your family and friends WhatsApp groups!
-
-### GitHub Pages
-1. Run `npm run build`.
-2. Deploy the contents of `dist/` using GitHub Pages (with Actions or `gh-pages`).
-
-## Personalized Links
-Add `?to=Name` (and optionally `&type=family` or `&type=friends`) to your public URL—for example:
-`https://your-site.vercel.app/?to=Priya&type=friends`
