@@ -1,0 +1,6 @@
+{
+  "name": "Little Wishes 🎀",
+  "description": "A pastel, mobile-first New Year 2027 digital greeting card with an animated envelope, fireworks, heartfelt family and friends wishes, and personalized WhatsApp sharing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
